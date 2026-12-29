@@ -86,6 +86,13 @@ class ExportTest(TestCase):
         for option in self.options:
             self.assertIn(option, content.decode('utf8'))
 
+    def test_form_keeps_selected_ids_unlocalized(self):
+        ModelA.objects.filter(pk=1).update(id=2472)
+        data = dict(self.form_post_data, _selected_action=[2472])
+        with self.settings(USE_THOUSAND_SEPARATOR=True):
+            resp = self.client.post(self.url_a, data)
+        self.assertContains(resp, 'name="_selected_action" value="2472"')
+
     def test_form(self):
         format_form = CSVFormatForm()
         resp = self.client.post(self.url_a, self.form_post_data)
